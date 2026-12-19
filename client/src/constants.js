@@ -1,0 +1,11 @@
+export const PROPERTY_TYPES = ['flat', 'villa', 'plot', 'independent_house', 'builder_floor'];
+export const BHK = ['1BHK', '2BHK', '3BHK', '4BHK', '5BHK', 'NA'];
+export const FURNISHING = ['fully_furnished', 'semi_furnished', 'unfurnished'];
+export const PURPOSES = ['lease', 'sell', 'both'];
+export const STATUSES = ['available_immediately', 'available_from', 'under_furnishing', 'occupied', 'booked', 'closed', 'inactive'];
+export const KEY_HOLDERS = ['owner', 'company', 'third_party'];
+export const ACCESSORIES = ['Geyser', 'AC', 'Fridge', 'Bed', 'Wardrobe', 'Washing machine', 'Sofa', 'Dining table', 'TV', 'Microwave', 'RO water purifier', 'Modular kitchen', 'Chimney', 'Fans', 'Lights', 'Curtains', 'Inverter'];
+export const LEAD_STAGES = ['new', 'contacted', 'visit_scheduled', 'visited', 'proposal_sent', 'negotiation', 'agreement', 'closed', 'lost'];
+export const LEAD_SOURCES = ['website', 'telecaller', 'partner', 'walk_in', 'whatsapp', 'facebook', 'portal', 'referral', 'other'];
+export const STATES = ['Andhra Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Odisha', 'Punjab', 'Rajasthan', 'Tamil Nadu', 'Telangana', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
+export const STATUS_COLOR = { available_immediately: 'green', available_from: 'blue', under_furnishing: 'orange', occupied: 'gray', booked: 'purple', closed: 'gray', inactive: 'red' };
