@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, label, fmtDateTime, mediaUrl } from '../../api';
 import { useAuth, isStaff, isManager } from '../../auth';
+import DocumentsPanel from '../../components/DocumentsPanel';
 import { ACCESSORIES, BHK, FURNISHING, KEY_HOLDERS, PROPERTY_TYPES, PURPOSES, STATES, STATUSES } from '../../constants';
 
 const EMPTY = {
@@ -232,7 +233,8 @@ export default function PropertyForm() {
           </div>
         </div>
       )}
-      {!saved && <p className="muted small">Save first, then add photos and videos.</p>}
+      {!saved && <p className="muted small">Save first, then add photos, videos and owner documents.</p>}
+      {saved && <DocumentsPanel property={saved._id} title="Owner documents (ID and ownership proof)" />}
 
       {saved?.published && (
         <div className="card">

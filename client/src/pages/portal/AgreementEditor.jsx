@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, downloadFile, fmtDateTime, label } from '../../api';
+import { KYC_BADGE } from '../../components/DocumentsPanel';
 
 const STATUS_COLOR = { draft: 'gray', in_review: 'orange', agreed: 'blue', signed: 'green', cancelled: 'red' };
 const SIDE = { landlord: 'Landlord', tenant: 'Tenant', company: 'Company' };
@@ -80,13 +81,18 @@ export default function AgreementEditor() {
             <span>Landlord: {a.landlordAgreedAt ? <span className="badge green">Agreed {fmtDateTime(a.landlordAgreedAt)}</span> : <span className="badge gray">Not yet</span>}</span>
             <span>Tenant: {a.tenantAgreedAt ? <span className="badge green">Agreed {fmtDateTime(a.tenantAgreedAt)}</span> : <span className="badge gray">Not yet</span>}</span>
             {pending > 0 && <span className="badge orange">{pending} condition(s) pending</span>}
+            <span>Tenant KYC: <Link to={`/app/leads/${a.lead?._id}`} className={'badge ' + KYC_BADGE[a.lead?.kycStatus || 'not_started'][0]}>{KYC_BADGE[a.lead?.kycStatus || 'not_started'][1]}</Link></span>
+            <span>Owner documents: <Link to={`/app/properties/${a.property?._id}`} className={'badge ' + KYC_BADGE[a.property?.ownerDocsStatus || 'not_started'][0]}>{KYC_BADGE[a.property?.ownerDocsStatus || 'not_started'][1]}</Link></span>
           </div>
           <div className="row">
             {!locked && <button className="btn sm" onClick={() => run(async () => { await save(); const r = await api(`/agreements/${id}/send-review`, { method: 'POST' }); setLinks(r); }, 'Review links ready')}>Save and send review links</button>}
             <button className="btn sm secondary" onClick={() => downloadFile(`/agreements/${id}/agreement.docx`, 'agreement.docx').catch((e) => setMsg({ ok: false, text: e.message }))}>Download {['agreed', 'signed'].includes(a.status) ? 'final' : 'draft'} (Word)</button>
             <button className="btn sm ghost" onClick={() => downloadFile(`/agreements/${id}/police-letter.docx`, 'police-letter.docx').catch((e) => setMsg({ ok: false, text: e.message }))}>Police verification letter</button>
             <button className="btn sm ghost" onClick={async () => setPreview(preview ? '' : (await api(`/agreements/${id}/preview`)).html)}>{preview ? 'Hide preview' : 'Preview'}</button>
-            {a.status === 'agreed' && <button className="btn sm green" onClick={() => run(() => api(`/agreements/${id}/signed`, { method: 'POST' }), 'Marked as signed')}>Mark as signed (stamp paper executed)</button>}
+            {a.status === 'agreed' && <button className="btn sm green" onClick={() => run(async () => {
+              try { return await api(`/agreements/${id}/signed`, { method: 'POST', body: {} }); }
+              catch (e) { if (/Not verified yet/.test(e.message) && confirm(e.message + '\n\nMark as signed anyway?')) return api(`/agreements/${id}/signed`, { method: 'POST', body: { override: true } }); throw e; }
+            }, 'Marked as signed')}>Mark as signed (stamp paper executed)</button>}
             {!locked && <button className="btn sm ghost" onClick={() => confirm('Cancel this agreement?') && run(() => api(`/agreements/${id}/cancel`, { method: 'POST' }), 'Cancelled')}>Cancel</button>}
           </div>
           {links && (

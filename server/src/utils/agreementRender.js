@@ -112,7 +112,7 @@ export function agreementHtml(blocks) {
 }
 
 // Police verification / tenant information letter addressed to the SHO
-export async function policeLetterDocx({ agreement: a, property: p, settings }) {
+export async function policeLetterDocx({ agreement: a, property: p, settings, idProofs }) {
   const addr = [p.unitNumber, p.floor && `Floor ${p.floor}`, p.towerBlock && `Tower ${p.towerBlock}`, p.society, p.sector, p.city, p.state, p.pincode].filter(Boolean).join(', ');
   const d = (x) => (x ? new Date(x).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '____/____/20____');
   const P = (text, o = {}) => new Paragraph({ alignment: o.align, ...sp(o.after ?? 120), children: [run(text, o)] });
@@ -120,7 +120,7 @@ export async function policeLetterDocx({ agreement: a, property: p, settings }) 
   const l = a.landlord || {};
   const rows = [
     ['Tenant name', t.name], ['Son / daughter / spouse of', t.relation], ['Age', t.age ? String(t.age) : ''], ['Mobile', t.mobile], ['Email', t.email],
-    ['Permanent address', t.permanentAddress], ['Previous / current address', t.currentAddress], ['PAN / ID proof', t.pan],
+    ['Permanent address', t.permanentAddress], ['Previous / current address', t.currentAddress], ['ID proof', idProofs || (t.pan ? `PAN ${t.pan}` : '')],
     ['Other occupants', (a.occupants || []).filter(Boolean).join(', ')], ['Rented premises', addr], ['Tenancy period', `${d(a.startDate)} to ${d(a.endDate)}`], ['Monthly rent', a.monthlyRent ? '₹' + a.monthlyRent.toLocaleString('en-IN') : ''],
     ['Owner name', l.name], ['Owner mobile', l.mobile], ['Owner address', l.permanentAddress],
   ];

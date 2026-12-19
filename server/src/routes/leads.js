@@ -89,8 +89,9 @@ r.post('/', async (req, res) => {
   const { name, phone, email } = req.body;
   if (!name || !phone) return res.status(400).json({ error: 'Name and phone are required' });
   const isPartner = req.user.role === 'partner';
+  const { kycToken, kycStatus, ...body } = req.body;
   const lead = await Lead.create({
-    ...req.body,
+    ...body,
     stage: 'new',
     source: req.body.source || (isPartner ? 'partner' : 'telecaller'),
     createdBy: req.user._id,

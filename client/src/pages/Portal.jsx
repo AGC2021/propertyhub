@@ -12,6 +12,7 @@ import OwnerProposal from './portal/OwnerProposal';
 import Agreements from './portal/Agreements';
 import AgreementEditor from './portal/AgreementEditor';
 import AgreementTemplate from './portal/AgreementTemplate';
+import KycQueue from './portal/KycQueue';
 
 export default function Portal() {
   const { user } = useAuth();
@@ -24,6 +25,7 @@ export default function Portal() {
     !isOwner && ['/app/leads', 'Leads'],
     !isOwner && ['/app/owner-proposal', 'Owner proposal'],
     !isOwner && ['/app/agreements', 'Agreements'],
+    !isOwner && ['/app/kyc', 'Document checks'],
     (isManager(user) || user.role === 'partner') && ['/app/users', user.role === 'partner' ? 'My team' : 'Team & partners'],
     user.role === 'superadmin' && ['/app/settings', 'Settings'],
     user.role === 'superadmin' && ['/app/agreement-template', 'Agreement template'],
@@ -53,6 +55,7 @@ export default function Portal() {
             <Route path="agreements" element={<Agreements />} />
             <Route path="agreements/:id" element={<AgreementEditor />} />
             <Route path="agreement-template" element={<AgreementTemplate />} />
+            <Route path="kyc" element={<KycQueue />} />
           </Routes>
         </main>
       </div>

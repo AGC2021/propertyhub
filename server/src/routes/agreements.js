@@ -8,6 +8,7 @@ import { buildAgreementBlocks } from '../utils/agreementContent.js';
 import { agreementDocx, agreementHtml, policeLetterDocx } from '../utils/agreementRender.js';
 import { sendEmail, whatsappLink } from '../utils/notify.js';
 import { getSettings } from './leads.js';
+import Document, { DOC_TYPES } from '../models/Document.js';
 
 const r = Router();
 const site = () => process.env.PUBLIC_SITE_URL || '';
@@ -175,7 +176,7 @@ r.post('/', async (req, res) => {
 
 r.get('/:id', async (req, res) => {
   const a = await loadScoped(req);
-  await a.populate([{ path: 'property', select: 'code title city state society owner' }, { path: 'lead', select: 'name phone email stage' }]);
+  await a.populate([{ path: 'property', select: 'code title city state society owner ownerDocsStatus' }, { path: 'lead', select: 'name phone email stage kycStatus' }]);
   res.json(a);
 });
 
@@ -242,7 +243,9 @@ r.get('/:id/agreement.docx', async (req, res) => sendDocx(await loadScoped(req),
 r.get('/:id/police-letter.docx', async (req, res) => {
   const a = await loadScoped(req);
   const [property, settings] = await Promise.all([Property.findById(a.property), getSettings()]);
-  const buf = await policeLetterDocx({ agreement: a, property, settings });
+  const ids = await Document.find({ lead: a.lead, status: 'verified', docType: { $in: ['aadhaar', 'pan', 'passport', 'voter_id', 'driving_licence'] } });
+  const idProofs = ids.map((d) => `${DOC_TYPES[d.docType].label}${d.docNumberLast4 ? ' (ending ' + d.docNumberLast4 + ')' : ''}`).join(', ');
+  const buf = await policeLetterDocx({ agreement: a, property, settings, idProofs });
   res.set('Content-Disposition', `attachment; filename="Police-Verification-${a.number}.docx"`).type('application/vnd.openxmlformats-officedocument.wordprocessingml.document').send(buf);
 });
 
@@ -250,6 +253,10 @@ r.get('/:id/police-letter.docx', async (req, res) => {
 r.post('/:id/signed', async (req, res) => {
   const a = await loadScoped(req);
   if (a.status !== 'agreed') return res.status(400).json({ error: 'Both sides must agree to the final draft first' });
+  const [lead, prop] = await Promise.all([Lead.findById(a.lead, 'kycStatus'), Property.findById(a.property, 'ownerDocsStatus')]);
+  const missing = [lead?.kycStatus !== 'verified' && 'tenant KYC', prop?.ownerDocsStatus !== 'verified' && 'owner documents'].filter(Boolean);
+  if (missing.length && !req.body?.override) return res.status(409).json({ error: `Not verified yet: ${missing.join(' and ')}. Verify them first, or confirm to continue anyway.`, needsOverride: true });
+  if (missing.length) a.history.push({ text: `Signed without verified ${missing.join(' and ')}`, by: req.user.name });
   a.status = 'signed';
   a.signedAt = new Date();
   a.history.push({ text: 'Marked as signed', by: req.user.name });

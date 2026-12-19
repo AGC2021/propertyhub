@@ -111,6 +111,8 @@ const propertySchema = new mongoose.Schema(
     servicePlan: { type: String, enum: ['none', 'one_time', 'key_visit', 'pms'], default: 'none' },
     servicePlanStart: Date,
     ownerProposalSentAt: Date,
+    ownerDocsStatus: { type: String, enum: ['not_started', 'incomplete', 'submitted', 'verified'], default: 'not_started' },
+    ownerDocsToken: String, // private upload link for the owner
     published: { type: Boolean, default: false }, // visible on public website
     approved: { type: Boolean, default: false },
     verified: { type: Boolean, default: false }, // staff checked photos, documents and key access

@@ -55,7 +55,7 @@ export default function Leads() {
               <td><Link to={`/app/leads/${l._id}`}><b>{l.name}</b></Link><div className="small muted">{l.phone}</div>
                 {l.renterProfile?.flag !== 'neutral' && <span className={'badge ' + (l.renterProfile?.flag === 'positive' ? 'green' : 'red')}>{l.renterProfile?.flag}</span>}</td>
               <td className="small">{l.interest && l.interest !== 'rent' && <span className="badge purple">{l.service ? label(l.service) : label(l.interest)}</span>} {l.property ? `${l.property.title}` : <span className="muted">{l.requirement || '-'}</span>}</td>
-              <td><span className={'badge ' + STAGE_COLOR[l.stage]}>{label(l.stage)}</span></td>
+              <td><span className={'badge ' + STAGE_COLOR[l.stage]}>{label(l.stage)}</span>{l.kycStatus && l.kycStatus !== 'not_started' && <div className="small muted">KYC: {label(l.kycStatus)}</div>}</td>
               <td className="small">{label(l.source)}</td>
               <td className="small">{l.assignedTo?.name || '-'}{l.partner && <div className="muted">{l.partner.name}</div>}</td>
               <td className="small">{l.followUpAt ? fmtDateTime(l.followUpAt) : '-'}</td>

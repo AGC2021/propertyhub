@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, inr, label, fmtDateTime, openPdf } from '../../api';
 import { LEAD_STAGES } from '../../constants';
+import DocumentsPanel from '../../components/DocumentsPanel';
 
 export default function LeadDetail() {
   const { id } = useParams();
@@ -71,6 +72,8 @@ export default function LeadDetail() {
           <button className="btn sm" onClick={() => update({ renterProfile: rp })}>Save profile</button>
         </div>
       </div>
+
+      <DocumentsPanel lead={id} title="Renter KYC documents" />
 
       <div className="grid two" style={{ alignItems: 'start' }}>
         <div className="card grid" style={{ gap: 10 }}>

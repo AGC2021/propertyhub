@@ -54,6 +54,8 @@ const leadSchema = new mongoose.Schema(
       },
     ],
     followUpAt: Date,
+    kycStatus: { type: String, enum: ['not_started', 'incomplete', 'submitted', 'verified'], default: 'not_started' },
+    kycToken: String, // private upload link for the renter
     proposalSentAt: Date,
 
     // Closure: agreement signed + security deposit paid
