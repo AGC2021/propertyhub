@@ -41,6 +41,16 @@ MERN stack: **MongoDB, Express, React (Vite, installable PWA), Node.js**.
 
 Still to come in Phase 2: Razorpay deposit payment (test mode), ratings and feedback. Phase 3: partner commission reports, Excel export, automatic WhatsApp (Business API), native mobile app, rent reminders, maintenance requests and inspection reports.
 
+### Bulk property import (Excel / CSV)
+
+- Portal → Properties → **Import from Excel**. Download the template (one row per property, dropdowns for fixed values, a Help sheet for every column).
+- Upload the filled file and click **Check file**: nothing is saved, every row is listed as ready or with what to fix (bad phone, unknown option, missing required field, duplicate unit, the untouched example row).
+- **Import** creates the ready rows and skips the rest. Up to 1000 rows per file, .xlsx or .csv.
+- Duplicates (same city + society + tower + unit as an active property, or repeated in the file) are skipped, so re-uploading a fixed sheet is safe.
+- "Create owner login = yes" with an owner email creates an owner account with a temporary password, shown once after import. An existing owner account with that email is linked instead.
+- Managers' imports are approved straight away; employees' imports wait for approval; partners' imports are unpublished and marked as partner-sourced.
+- Photos: https links in the Photo links column, or upload them later from each property page.
+
 ## Run it on your computer
 
 1. Install **Node.js 20+** and **MongoDB Community Server** (or create a free MongoDB Atlas cluster and copy its connection string).

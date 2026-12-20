@@ -4,7 +4,11 @@ import path from 'path';
 import fs from 'fs';
 import Property, { STATUSES } from '../models/Property.js';
 import { requireAuth, requireRole, requireStaff } from '../middleware/auth.js';
-import { scopeFilter } from '../utils/hierarchy.js';
+import { scopeFilter, teamIds } from '../utils/hierarchy.js';
+import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
+import User from '../models/User.js';
+import { buildTemplate, readSheet, validateRow } from '../utils/propertyImport.js';
 
 const r = Router();
 const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || 'uploads');
@@ -62,6 +66,100 @@ r.get('/feed.csv', async (req, res) => {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [cols.join(',')].concat(items.map((p) => cols.map((c) => esc(c === 'url' ? `${base}/p/${p.code}?src=portal` : c === 'availableFrom' && p[c] ? p[c].toISOString().slice(0, 10) : p[c])).join(',')));
   res.type('text/csv').send(lines.join('\n'));
+});
+
+// ---------- Bulk import (Excel / CSV) ----------
+const importUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => cb(null, /\.(xlsx|csv)$/i.test(file.originalname)),
+});
+const importer = requireRole('superadmin', 'manager', 'employee', 'partner');
+const dupKey = (p) => [p.city, p.society, p.towerBlock, p.unitNumber].map((x) => String(x || '').trim().toLowerCase()).join('|');
+
+r.get('/import-template.xlsx', requireAuth, importer, async (_req, res) => {
+  const buf = await buildTemplate();
+  res.set('Content-Disposition', 'attachment; filename="property-import-template.xlsx"').type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').send(Buffer.from(buf));
+});
+
+// dryRun=1 checks every row and saves nothing; without it, valid rows are created
+r.post('/import', requireAuth, importer, importUpload.single('file'), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'Upload the filled template (.xlsx or .csv, max 5 MB)' });
+  const dryRun = req.query.dryRun === '1' || req.query.dryRun === 'true';
+  const { rows, unknownColumns } = await readSheet(req.file.buffer, req.file.originalname);
+  if (!rows.length) return res.status(400).json({ error: 'No property rows found in the file' });
+  if (rows.length > 1000) return res.status(400).json({ error: `The file has ${rows.length} rows. Please split it into files of up to 1000 rows.` });
+
+  const role = req.user.role;
+  const isManager = ['superadmin', 'manager'].includes(role);
+  // Staff the importer may assign properties to
+  const team = role === 'superadmin' ? null : await teamIds(req.user);
+  const staffByEmail = Object.fromEntries((await User.find({ role: { $in: ['superadmin', 'manager', 'employee'] }, active: true, ...(team ? { _id: { $in: team } } : {}) }, 'email')).map((u) => [u.email, u._id]));
+  // Existing properties for duplicate detection (only rows that name a unit)
+  const cities = [...new Set(rows.map((x) => String(x.raw.city || '').trim()).filter(Boolean))];
+  const existing = new Set((await Property.find({ city: { $in: cities.map((c) => new RegExp('^' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i')) }, status: { $ne: 'inactive' } }, 'city society towerBlock unitNumber').lean()).filter((p) => p.unitNumber).map(dupKey));
+  const seen = new Set();
+
+  const results = [];
+  for (const { rowNumber, raw } of rows) {
+    const { data, extras, errors, warnings } = validateRow(raw);
+    if (data.unitNumber) {
+      const k = dupKey(data);
+      if (existing.has(k)) errors.push('Duplicate: this unit is already listed');
+      else if (seen.has(k)) errors.push('Duplicate of an earlier row in this file');
+      seen.add(k);
+    }
+    let assignedTo;
+    if (extras.assignedEmail) {
+      assignedTo = staffByEmail[String(extras.assignedEmail).toLowerCase()];
+      if (!assignedTo) errors.push(`Assigned to: no active staff member ${extras.assignedEmail} in your team`);
+    }
+    results.push({ rowNumber, data, extras, assignedTo, errors, warnings, title: data.title || [data.bhk !== 'NA' && data.bhk, data.propertyType, data.society || data.sector, data.city].filter(Boolean).join(' ') });
+  }
+
+  const valid = results.filter((x) => !x.errors.length);
+  const summary = { total: results.length, valid: valid.length, invalid: results.length - valid.length, unknownColumns };
+  const view = (x) => ({ rowNumber: x.rowNumber, title: x.title, owner: x.data.owner?.name, errors: x.errors, warnings: x.warnings });
+  if (dryRun) return res.json({ dryRun: true, summary, rows: results.map(view) });
+
+  const created = [];
+  const logins = [];
+  for (const x of valid) {
+    try {
+      const p = new Property({
+        ...x.data,
+        createdBy: req.user._id,
+        source: role === 'partner' ? 'partner' : role === 'superadmin' ? 'admin' : 'employee',
+        partner: role === 'partner' ? req.user._id : undefined,
+        assignedTo: x.assignedTo || (role === 'partner' ? undefined : req.user._id),
+        approved: isManager,
+        published: role === 'partner' ? false : !!x.data.published,
+      });
+      const email = x.data.owner?.email?.toLowerCase();
+      if (email) {
+        let owner = await User.findOne({ email });
+        if (owner && owner.role !== 'owner') owner = null; // never attach staff accounts as owners
+        if (!owner && x.extras.createLogin && !(await User.exists({ email }))) {
+          const password = crypto.randomBytes(5).toString('hex');
+          owner = await User.create({ name: x.data.owner.name, email, phone: x.data.owner.phone, role: 'owner', passwordHash: await bcrypt.hash(password, 10) });
+          logins.push({ name: owner.name, email, password });
+        }
+        if (owner) p.owner.user = owner._id;
+      }
+      p.statusHistory.push({ status: p.status, availableFrom: p.availableFrom, note: 'Bulk import', by: req.user._id });
+      await p.save();
+      created.push({ rowNumber: x.rowNumber, _id: p._id, code: p.code, title: p.title, infoStatus: p.infoStatus });
+    } catch (e) {
+      x.errors.push('Could not save: ' + e.message);
+    }
+  }
+  res.status(201).json({
+    dryRun: false,
+    summary: { ...summary, created: created.length },
+    created,
+    ownerLogins: logins, // temporary passwords, shown once
+    rows: results.filter((x) => x.errors.length).map(view),
+  });
 });
 
 // ---------- Internal ----------

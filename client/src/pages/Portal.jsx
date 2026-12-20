@@ -13,6 +13,7 @@ import Agreements from './portal/Agreements';
 import AgreementEditor from './portal/AgreementEditor';
 import AgreementTemplate from './portal/AgreementTemplate';
 import KycQueue from './portal/KycQueue';
+import PropertyImport from './portal/PropertyImport';
 
 export default function Portal() {
   const { user } = useAuth();
@@ -45,6 +46,7 @@ export default function Portal() {
             <Route index element={isOwner ? <Navigate to="properties" replace /> : <Dashboard />} />
             <Route path="properties" element={<Properties />} />
             <Route path="properties/new" element={<PropertyForm />} />
+            <Route path="properties/import" element={<PropertyImport />} />
             <Route path="properties/:id" element={<PropertyForm />} />
             <Route path="visit" element={<LogVisit />} />
             <Route path="leads" element={<Leads />} />

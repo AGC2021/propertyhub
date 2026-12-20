@@ -31,6 +31,7 @@ export default function Properties() {
   return (
     <div className="grid" style={{ gap: 12 }}>
       <div className="row"><h2 style={{ margin: 0 }}>Properties</h2><div className="spacer" /><Link className="btn" to="/app/properties/new">+ Add property</Link>
+        {(staff || user?.role === 'partner') && <Link className="btn ghost" to="/app/properties/import">Import from Excel</Link>}
         <a className="btn ghost" href="/api/properties/feed.csv" target="_blank">Portal feed (CSV)</a></div>
       <div className="row">
         <input placeholder="City" value={q.city} onChange={set('city')} style={{ width: 150 }} />
