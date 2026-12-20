@@ -67,6 +67,11 @@ Still to come in Phase 2: Razorpay deposit payment (test mode), ratings and feed
 
 **Email:** fill the SMTP lines in `server/.env` (for Gmail use an App Password). Without SMTP, proposals are still generated and the WhatsApp link works; the email is just logged.
 
+## Checks
+
+- `npm run check`: static checks, no database needed (every server file parses, client enums match the server).
+- `npm run smoke`: end-to-end API test against a running server on a seeded, non-production database (it creates test records). Expect `0 failed`; WARN lines are known issues listed in CLAUDE.md.
+
 ## Deploy (single server)
 
 ```bash

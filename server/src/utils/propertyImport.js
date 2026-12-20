@@ -48,7 +48,7 @@ export const COLUMNS = [
   { key: 'keys.contactPhone', header: 'Key contact phone', type: 'text', example: '' },
   { key: 'keys.availability', header: 'Visit hours', type: 'text', example: 'Mon-Sat 10am-6pm' },
   { key: 'keys.advanceNoticeHours', header: 'Advance notice (hours)', type: 'number', example: 24 },
-  { key: 'owner.name', header: 'Owner name', type: 'text', required: true, example: 'Raj Singh' },
+  { key: 'owner.name', header: 'Owner name', type: 'text', required: true, example: 'Sample Owner' },
   { key: 'owner.phone', header: 'Owner phone', type: 'text', required: true, example: '9800000001' },
   { key: 'owner.email', header: 'Owner email', type: 'text', example: 'owner@example.com' },
   { key: 'owner.permanentAddress', header: 'Owner permanent address', type: 'text', example: 'C-12, Lajpat Nagar, New Delhi' },
