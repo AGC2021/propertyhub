@@ -13,6 +13,7 @@ import dashboard from './routes/dashboard.js';
 import settings from './routes/settings.js';
 import proposals from './routes/proposals.js';
 import agreements from './routes/agreements.js';
+import documents from './routes/documents.js';
 
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET is missing. Copy .env.example to .env and fill it in.');
@@ -34,6 +35,7 @@ app.use('/api/dashboard', dashboard);
 app.use('/api/settings', settings);
 app.use('/api/proposals', proposals);
 app.use('/api/agreements', agreements);
+app.use('/api/documents', documents);
 
 // Serve the built React app in production
 const clientDist = path.resolve('../client/dist');
@@ -43,7 +45,8 @@ if (fs.existsSync(clientDist)) {
 }
 
 app.use((err, _req, res, _next) => {
-  console.error(err);
+  if (err.name === 'MulterError') return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'File is too large (max 10 MB)' : err.message });
+  if (!err.status) console.error(err);
   const status = err.name === 'ValidationError' || err.name === 'CastError' ? 400 : err.status || 500;
   res.status(status).json({ error: status === 500 ? 'Something went wrong' : err.message });
 });

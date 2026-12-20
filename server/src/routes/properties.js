@@ -20,7 +20,7 @@ const upload = multer({
 });
 
 const canEdit = requireRole('superadmin', 'manager', 'employee', 'partner', 'owner');
-const PUBLIC_FIELDS = '-owner -keys.holder -keys.contactName -keys.contactPhone -purchasePrice -statusHistory -createdBy -assignedTo -partner -missingFields -remarks';
+const PUBLIC_FIELDS = '-owner -ownerDocsToken -ownerDocsStatus -keys.holder -keys.contactName -keys.contactPhone -purchasePrice -statusHistory -createdBy -assignedTo -partner -missingFields -remarks';
 
 function buildSearch(q) {
   const f = {};
@@ -84,7 +84,7 @@ r.get('/:id', requireAuth, canEdit, async (req, res) => {
   if (p) res.json(await p.populate('assignedTo partner createdBy statusHistory.by', 'name role'));
 });
 
-const PROTECTED = ['_id', 'code', 'createdBy', 'statusHistory', 'infoStatus', 'missingFields', 'media', 'ratingAvg', 'ownerProposalSentAt', 'createdAt', 'updatedAt'];
+const PROTECTED = ['_id', 'code', 'createdBy', 'statusHistory', 'infoStatus', 'missingFields', 'media', 'ratingAvg', 'ownerProposalSentAt', 'ownerDocsStatus', 'ownerDocsToken', 'createdAt', 'updatedAt'];
 function clean(body, user) {
   const b = { ...body };
   PROTECTED.forEach((k) => delete b[k]);

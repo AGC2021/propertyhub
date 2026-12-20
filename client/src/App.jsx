@@ -6,6 +6,7 @@ import PropertyPublic from './pages/PropertyPublic';
 import Login from './pages/Login';
 import Portal from './pages/Portal';
 import AgreementReview from './pages/AgreementReview';
+import DocumentUpload from './pages/DocumentUpload';
 import Landing from './site/Landing';
 import { ServicePage, ServicesIndex } from './site/ServicePages';
 import { About, Contact, Owners } from './site/InfoPages';
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/agreement/:token" element={<AgreementReview />} />
+        <Route path="/documents/:token" element={<DocumentUpload />} />
         <Route path="/app/*" element={<RequirePortal><Portal /></RequirePortal>} />
         <Route path="*" element={<div className="container section"><h2>Page not found</h2><Link to="/">Go home</Link></div>} />
       </Routes>

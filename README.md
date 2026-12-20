@@ -30,7 +30,16 @@ MERN stack: **MongoDB, Express, React (Vite, installable PWA), Node.js**.
 - **Downloads:** the agreement as an editable **Word file** (marked DRAFT until final; page numbers and initials boxes in the footer) ready to print on stamp paper, and a **police verification letter** to the SHO pre-filled with tenant, owner and premises details.
 - **Mark as signed** after execution on stamp paper; the lead's "agreement signed" box is then ticked automatically for closing.
 
-Still to come in Phase 2: KYC and ownership document uploads, Razorpay deposit payment (test mode), ratings and feedback. Phase 3: partner commission reports, Excel export, automatic WhatsApp (Business API), native mobile app, rent reminders, maintenance requests and inspection reports.
+### Phase 2: KYC and documents
+
+- **Renter KYC** on every lead: identity proof (Aadhaar, PAN, passport, voter ID or driving licence), permanent address proof, photo, and employment or income proof.
+- **Owner documents** on every property: identity proof, ownership proof (sale deed / registry or allotment letter) and a property tax receipt or electricity bill, plus optional society NOC or authority letter.
+- **Upload from a phone without logging in:** "Send upload link" creates a private link for the renter or owner (sent by email and WhatsApp). The page shows a checklist, takes photos or PDFs (max 10 MB) and shows what was rejected and why.
+- **Staff checks:** view, verify, or reject with a reason, on the lead, on the property, or in the **Document checks** queue. KYC status (not started, incomplete, submitted, verified) shows on leads, the agreement screen and the upload page.
+- **Privacy:** files are stored in `server/private_uploads` (outside the public uploads folder), served only to logged-in staff in scope, and only the last 4 digits of ID numbers are kept.
+- **Linked to agreements:** the agreement screen shows tenant KYC and owner document status; "Mark as signed" warns if either is not verified. The police verification letter lists the tenant's verified ID proofs.
+
+Still to come in Phase 2: Razorpay deposit payment (test mode), ratings and feedback. Phase 3: partner commission reports, Excel export, automatic WhatsApp (Business API), native mobile app, rent reminders, maintenance requests and inspection reports.
 
 ## Run it on your computer
 
